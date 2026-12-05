@@ -123,7 +123,10 @@ a.hl:hover { background-size: 100% 1.5px; }
 .post:hover .post-arrow { transform: translateX(4px); color: var(--fg); }
 
 /* Nav: pill tabs with a sliding highlight, social icons, theme toggle */
-.nav { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 52px; flex-wrap: wrap; text-shadow: none; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 52px; flex-wrap: wrap; text-shadow: none; }
+/* pull the tabs left by their padding so "Home" lines up with the content edge */
+.nav .tabs { margin-left: -14px; }
+.nav-right { display: flex; align-items: center; gap: 2px; margin-right: -7px; }
 .tabs { position: relative; display: flex; align-items: center; gap: 2px; }
 .tab { position: relative; z-index: 1; padding: 7px 14px; border-radius: 999px; font-size: 16px; font-weight: 500; color: var(--pill-text); text-decoration: none; transition: color .2s ease; }
 .tab:hover, .tab.is-active { color: var(--fg); }
@@ -136,17 +139,15 @@ a.hl:hover { background-size: 100% 1.5px; }
 .nav-icon:hover { color: var(--fg); background: var(--pill); transform: translateY(-1px); }
 .theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--fg-2); cursor: pointer; transition: background .2s ease, color .2s ease; }
 .theme-toggle:hover { background: var(--pill); color: var(--fg); }
-/* desktop: pinned to the top-left corner of the screen, level with the tabs */
-@media (min-width: 641px) {
-  .theme-toggle { position: absolute; top: 33px; left: calc((100% - 100vw) / 2 + 28px); }
-}
 .theme-toggle svg { transition: transform .6s cubic-bezier(.34,1.56,.64,1); }
 .theme-toggle:active svg { transform: rotate(-30deg) scale(.85); }
 .theme-icon-enter { animation: theme-spin .6s cubic-bezier(.34,1.56,.64,1); }
 @keyframes theme-spin { from { transform: rotate(-120deg) scale(.4); opacity: 0; } to { transform: rotate(0) scale(1); opacity: 1; } }
 @media (max-width: 640px) {
   .shell { padding: 22px 20px 72px; }
-  .nav { justify-content: space-between; margin-bottom: 40px; gap: 6px; }
+  .nav { margin-bottom: 40px; gap: 6px; }
+  .nav .tabs { margin-left: -11px; }
+  .nav-right { width: 100%; justify-content: space-between; margin-right: 0; margin-left: -7px; }
   .tab { padding: 6px 11px; font-size: 15px; }
   .nav-sep { display: none; }
   .prose p { font-size: 17px; }

@@ -159,25 +159,27 @@ export default function Nav() {
   return (
     <nav className="nav" aria-label="Main">
       <Tabs />
-      <span className="nav-sep" aria-hidden="true" />
-      <div className="icons">
-        {ICONS.map(i => (
-          <a
-            key={i.label}
-            href={i.href}
-            aria-label={i.label}
-            title={i.label}
-            className="nav-icon"
-            target={i.href.startsWith('mailto') ? undefined : '_blank'}
-            rel="noreferrer"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              {i.svg}
-            </svg>
-          </a>
-        ))}
+      <div className="nav-right">
+        <div className="icons">
+          {ICONS.map(i => (
+            <a
+              key={i.label}
+              href={i.href}
+              aria-label={i.label}
+              title={i.label}
+              className="nav-icon"
+              target={i.href.startsWith('mailto') ? undefined : '_blank'}
+              rel="noreferrer"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                {i.svg}
+              </svg>
+            </a>
+          ))}
+        </div>
+        <span className="nav-sep" aria-hidden="true" />
+        <ThemeToggle />
       </div>
-      <ThemeToggle />
     </nav>
   )
 }
