@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { normalize, candidates, answerHash, TIER_CODES } from '@/lib/outlier/shared'
+import { answerHash, lookupKeys, TIER_CODES } from '@/lib/outlier/shared'
 
 type Tier = 'common' | 'uncommon' | 'rare' | 'legendary'
 type Prompt = { id: string; text: string; answers: Record<string, [number, keyof typeof TIER_CODES]> }
@@ -140,8 +140,8 @@ export default function Outlier() {
     if (list.length >= 40) return
     list.push(answer)
     let hit: [number, keyof typeof TIER_CODES] | undefined
-    for (const c of candidates(normalize(answer.slice(0, 40)))) {
-      hit = p.answers[answerHash(day.current, p.id, c)]
+    for (const k of lookupKeys(answer)) {
+      hit = p.answers[answerHash(day.current, p.id, k)]
       if (hit) break
     }
     if (!hit) return showFlash(answer, 'miss')
@@ -258,7 +258,8 @@ export default function Outlier() {
               maxLength={40}
               autoComplete="off"
               autoCapitalize="off"
-              spellCheck={false}
+              autoCorrect="on"
+              spellCheck
               placeholder="Type an answer and press Enter"
               aria-label="Your answer"
               className={flash ? `ob-input shake-${flash.kind}` : 'ob-input'}

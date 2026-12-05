@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
 import { PROMPTS } from './prompts'
-import { normalize, candidates, answerHash } from './shared'
+import { normalize, answerHash, lookupKeys, typoKeys } from './shared'
 
 export const ROUNDS = 5
 export const ROUND_SECONDS = 25
@@ -30,16 +30,21 @@ const COMPILED: Map<string, Compiled> = new Map(PROMPTS.map(p => {
       }
     }
   }
+  // typo keys for each spelling (4+ letters), added after all exact spellings
+  for (const [alias, e] of Array.from(lookup.entries())) {
+    if (alias.startsWith('~')) continue
+    for (const k of typoKeys(alias, 4)) if (!lookup.has(k)) lookup.set(k, e)
+  }
   return [p.id, { id: p.id, text: p.text, entries, lookup }]
 }))
 
-// Exact match, allowing plurals. (No typo tolerance: the browser checks answers
-// against hashes, and the server has to agree with what the player saw.)
+// Exact spellings and plurals first, then answers about one typo away.
+// The browser runs the same lookup against hashes, so both always agree.
 export function matchAnswer(promptId: string, raw: string): Entry | null {
   const p = COMPILED.get(promptId)
   if (!p) return null
-  for (const c of candidates(normalize(String(raw).slice(0, 40)))) {
-    const hit = p.lookup.get(c)
+  for (const k of lookupKeys(raw)) {
+    const hit = p.lookup.get(k)
     if (hit) return hit
   }
   return null

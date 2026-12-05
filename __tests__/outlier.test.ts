@@ -3,7 +3,7 @@
  */
 import { checkName } from '@/lib/outlier/names'
 import { matchAnswer, normalize, promptsForDay, scoreGame, issueToken, readToken, gameForDay } from '@/lib/outlier/engine'
-import { answerHash, candidates } from '@/lib/outlier/shared'
+import { answerHash, lookupKeys } from '@/lib/outlier/shared'
 import { PROMPTS } from '@/lib/outlier/prompts'
 
 describe('leaderboard name filter', () => {
@@ -39,7 +39,11 @@ describe('answer matching', () => {
     expect(matchAnswer('fruit', 'Bananas')?.label).toBe('banana')
     expect(matchAnswer('fruit', 'litchi')?.label).toBe('lychee')
     expect(matchAnswer('fruit', 'durian')?.tier).toBe('legendary')
-    expect(matchAnswer('fruit', 'durain')).toBeNull()
+    expect(matchAnswer('fruit', 'durain')?.label).toBe('durian')
+    expect(matchAnswer('fruit', 'bannanas')?.label).toBe('banana')
+    expect(matchAnswer('fruit', 'pinapple')?.label).toBe('pineapple')
+    expect(matchAnswer('europe', 'switzerlnd')?.label).toBe('switzerland')
+    expect(matchAnswer('fruit', 'kiwii')?.label).toBe('kiwi')
     expect(matchAnswer('code', 'C#')?.label).toBe('c#')
     expect(matchAnswer('code', 'c++')?.label).toBe('c++')
     expect(matchAnswer('fruit', 'car')).toBeNull()
@@ -78,7 +82,11 @@ describe('daily game', () => {
     const p = PROMPTS.find(x => x.id === first.id)!
     const word = p.x.split('|')[0].split('/')[0]
     expect(JSON.stringify(first)).not.toContain(word)
-    const hit = candidates(normalize(word + 's')).map(c => first.answers[answerHash(day, first.id, c)]).find(Boolean)
+    const hit = lookupKeys(word + 's').map(k => first.answers[answerHash(day, first.id, k)]).find(Boolean)
     expect(hit?.[1]).toBe('x')
+    // a typo of the same answer is found by the browser too
+    const typo = word.slice(0, 2) + word.slice(3)
+    const typoHit = lookupKeys(typo).map(k => first.answers[answerHash(day, first.id, k)]).find(Boolean)
+    if (word.length >= 6) expect(typoHit?.[1]).toBe('x')
   })
 })
