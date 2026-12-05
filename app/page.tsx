@@ -30,7 +30,7 @@ export default function Page() {
           <Hl href="https://modernniagara.com/">Modern Niagara</Hl>.
         </p>
         <p>
-          Outside of work, I ran the <Hl>Hamilton Marathon</Hl> in <Hl>4:50</Hl>, I&apos;m always on the hunt for a good cup of{' '}
+          Outside of work, I ran the <Hl href="https://www.hamiltonmarathon.ca/">Hamilton Marathon</Hl> in <Hl>4:50</Hl>, I&apos;m always on the hunt for a good cup of{' '}
           <Hl>coffee</Hl>, I&apos;ll watch just about any hockey, football, basketball or baseball game, and I love playing{' '}
           <Hl href="https://krillion.io">Krillion</Hl> (so much that I made my own rarity game,{' '}
           <a className="hl" href="/play">Outlier</a>).
