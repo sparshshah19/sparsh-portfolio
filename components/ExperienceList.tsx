@@ -33,7 +33,7 @@ export const ROLES: Role[] = [
     location: 'San Francisco, CA',
     period: 'Fall 2026',
     description:
-      'On the Supplier Analytics team, I ran marketplace rate-matching (MRM) experiments across suppliers to find growth opportunities in GMV and bookings. I also dug into the causes of booking errors and worked directly with supplier partners on targeted fixes that cut errors by 20%.',
+      'On the Supplier Analytics team, I ran marketplace rate-matching (MRM) experiments to spot growth opportunities, then pitched them to suppliers and saw them through to launch, growing GMV and bookings. I also dug into the causes of booking errors and partnered with suppliers on targeted fixes that cut errors by 20%.',
   },
   {
     title: 'Analytics Engineer Intern',
