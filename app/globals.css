@@ -151,11 +151,11 @@ a.hl:hover { background-size: 100% 1.5px; }
 }
 
 /* Name: a slow band of sunset light sweeps across the letters */
-.scramble { display: inline-block; background: linear-gradient(100deg, var(--fg) 0%, var(--fg) 40%, var(--sheen-1) 46%, var(--sheen-2) 50%, var(--sheen-3) 54%, var(--fg) 60%, var(--fg) 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--fg); text-shadow: none; filter: drop-shadow(var(--text-shadow-name, 0 1px 2px rgba(15,18,32,0.35))); animation: name-sheen 7s ease-in-out 1.6s infinite; }
+.ripple-title { display: inline-block; background: linear-gradient(100deg, var(--fg) 0%, var(--fg) 40%, var(--sheen-1) 46%, var(--sheen-2) 50%, var(--sheen-3) 54%, var(--fg) 60%, var(--fg) 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--fg); text-shadow: none; filter: drop-shadow(var(--text-shadow-name, 0 1px 2px rgba(15,18,32,0.35))); animation: name-sheen 7s ease-in-out 1.6s infinite; }
 @keyframes name-sheen { 0% { background-position: 100% 0 } 45%, 100% { background-position: 0% 0 } }
-@media (prefers-reduced-motion: reduce) { .scramble { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ripple-title { animation: none; } }
 /* name: wave on mouse-off */
-.scramble.wave .wave-ch { display: inline-block; white-space: pre; -webkit-text-fill-color: var(--fg); animation: name-wave .6s cubic-bezier(.34,1.56,.64,1) calc(var(--i, 0) * 45ms) both; }
+.ripple-title.wave .wave-ch { display: inline-block; white-space: pre; -webkit-text-fill-color: var(--fg); animation: name-wave .6s cubic-bezier(.34,1.56,.64,1) calc(var(--i, 0) * 45ms) both; }
 @keyframes name-wave {
   0% { transform: translateY(0) rotate(0); -webkit-text-fill-color: var(--fg); }
   35% { transform: translateY(-0.32em) rotate(-8deg) scale(1.08); -webkit-text-fill-color: var(--sheen-2); }
