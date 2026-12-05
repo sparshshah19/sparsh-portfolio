@@ -36,7 +36,7 @@ export const PROMPTS: RawPrompt[] = [
     c: 'earth|mars|jupiter|saturn|moon/the moon',
     u: 'venus|mercury|neptune|uranus|pluto',
     r: 'titan|europa|io|ganymede|callisto|phobos|deimos|ceres|triton|enceladus|charon',
-    x: 'eris|makemake|haumea|sedna|miranda|oberon|titania|ariel|umbriel|rhea|iapetus|dione|tethys|mimas|hyperion|amalthea|nereid|proteus|quaoar|orcus|gonggong',
+    x: 'eris|makemake|haumea|sedna|kepler 3b/hat p 11b|kepler 22b|kepler 452b|kepler 186f|kepler 16b|kepler 10b|kepler 62f|kepler 442b|kepler 69c|kepler 7b|kepler 90i|kepler 1649c|proxima b/proxima centauri b|trappist 1b|trappist 1c|trappist 1d|trappist 1e|trappist 1f|trappist 1g|trappist 1h|51 pegasi b/dimidium|hd 209458 b/osiris|hd 189733 b|k2 18b|wasp 12b|wasp 121b|wasp 39b|wasp 17b|gliese 581c|gliese 581g|gliese 667 cc|gliese 1214b|gliese 436b|55 cancri e/janssen|tau ceti e|tau ceti f|lhs 1140b|toi 700d|toi 270d|ross 128b|barnards star b|teegarden b/teegardens star b|wolf 1061c|psr b1257 12b/draugr|psr b1257 12c/poltergeist|psr b1257 12d/phobetor|kelt 9b|corot 7b|hr 8799b|beta pictoris b|epsilon eridani b/aegir|fomalhaut b/dagon|gj 504b|luyten b/gliese 273b|miranda|oberon|titania|ariel|umbriel|rhea|iapetus|dione|tethys|mimas|hyperion|amalthea|nereid|proteus|quaoar|orcus|gonggong',
   },
   {
     id: 'dogs',

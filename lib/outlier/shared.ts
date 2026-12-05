@@ -34,9 +34,11 @@ export function answerHash(day: string, promptId: string, key: string) {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36)
 }
 
+// Only letters are ever removed, so numbers must match exactly
+// ("kepler4b" is not a typo of "kepler3b").
 function deletions(s: string) {
   const out: string[] = []
-  for (let i = 0; i < s.length; i++) out.push(s.slice(0, i) + s.slice(i + 1))
+  for (let i = 0; i < s.length; i++) if (!/[0-9]/.test(s[i])) out.push(s.slice(0, i) + s.slice(i + 1))
   return out
 }
 
