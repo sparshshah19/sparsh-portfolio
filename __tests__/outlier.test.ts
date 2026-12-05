@@ -82,6 +82,26 @@ describe('answer matching', () => {
 })
 
 describe('daily game', () => {
+  const addDays = (day: string, n: number) => new Date(Date.parse(day + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10)
+  it('keeps the prompts already played before the loop started', () => {
+    expect(promptsForDay('2026-12-05').map(p => p.id)).toEqual(['africa', 'elements', 'dogs', 'potter', 'code'])
+  })
+  it('runs prompts in a 27-day loop, each exactly 5 times, never on back-to-back days', () => {
+    const counts: Record<string, number> = {}
+    let prev: string[] = []
+    for (let i = 0; i < 27; i++) {
+      const day = addDays('2026-12-06', i)
+      const ids = promptsForDay(day).map(p => p.id)
+      expect(new Set(ids).size).toBe(5)
+      expect(ids.some(id => prev.includes(id))).toBe(false)
+      ids.forEach(id => { counts[id] = (counts[id] ?? 0) + 1 })
+      expect(promptsForDay(addDays(day, 27))).toEqual(promptsForDay(day))
+      prev = ids
+    }
+    expect(Object.keys(counts).length).toBe(PROMPTS.length)
+    expect(Object.values(counts).every(c => c === 5)).toBe(true)
+  })
+
   it('picks the same 5 distinct prompts for a day', () => {
     const a = promptsForDay('2026-12-05'), b = promptsForDay('2026-12-05')
     expect(a).toEqual(b)

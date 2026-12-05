@@ -89,14 +89,38 @@ function seeded(seed: string) {
   }
 }
 
-export function promptsForDay(day: string) {
-  const rand = seeded(`outlier:${day}`)
+function shuffled(seed: string) {
+  const rand = seeded(seed)
   const ids = PROMPTS.map(p => p.id)
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1))
     ;[ids[i], ids[j]] = [ids[j], ids[i]]
   }
-  return ids.slice(0, ROUNDS).map(id => ({ id, text: COMPILED.get(id)!.text }))
+  return ids
+}
+
+// Daily prompts run in a loop. All prompts sit in one fixed shuffled order and
+// each day takes the next 5, wrapping around. With 27 prompts the schedule
+// repeats every 27 days, each prompt comes up exactly 5 times per loop, and
+// back-to-back days never share a prompt. (The loop length is the number of
+// prompts, as long as that number isn't a multiple of 5.)
+export const LOOP_START = '2026-12-06'
+const LOOP_ORDER = shuffled('outlier:loop:v1')
+
+function dayNumber(day: string) {
+  const [y, m, d] = day.split('-').map(Number)
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 6)) / 86400000)
+}
+
+export function promptsForDay(day: string) {
+  // days before the loop started keep the prompts they were played with
+  const ids = day < LOOP_START
+    ? shuffled(`outlier:${day}`).slice(0, ROUNDS)
+    : Array.from({ length: ROUNDS }, (_, k) => {
+        const n = ((dayNumber(day) % LOOP_ORDER.length) + LOOP_ORDER.length) % LOOP_ORDER.length
+        return LOOP_ORDER[(n * ROUNDS + k) % LOOP_ORDER.length]
+      })
+  return ids.map(id => ({ id, text: COMPILED.get(id)!.text }))
 }
 
 export type RoundResult = { promptId: string; found: { label: string; tier: Tier; points: number }[]; points: number }
