@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
 import { PROMPTS } from './prompts'
+import { normalize, candidates, answerHash } from './shared'
 
 export const ROUNDS = 5
 export const ROUND_SECONDS = 25
@@ -9,19 +10,9 @@ export type Tier = 'common' | 'uncommon' | 'rare' | 'legendary'
 export const POINTS: Record<Tier, number> = { common: 10, uncommon: 25, rare: 50, legendary: 100 }
 const TIER_KEYS: [keyof (typeof PROMPTS)[number], Tier][] = [['c', 'common'], ['u', 'uncommon'], ['r', 'rare'], ['x', 'legendary']]
 
-export function normalize(s: string) {
-  return s
-    .toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/\+\+/g, 'pp').replace(/#/g, 'sharp').replace(/&/g, ' and ')
-    .replace(/[''`]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-    .replace(/^(the|a|an) /, '')
-    .replace(/ /g, '')
-}
+export { normalize }
 
-type Entry = { key: string; label: string; tier: Tier }
+type Entry = { key: string; label: string; tier: Tier; idx: number }
 type Compiled = { id: string; text: string; entries: Entry[]; lookup: Map<string, Entry> }
 
 const COMPILED: Map<string, Compiled> = new Map(PROMPTS.map(p => {
@@ -30,7 +21,7 @@ const COMPILED: Map<string, Compiled> = new Map(PROMPTS.map(p => {
   for (const [k, tier] of TIER_KEYS) {
     for (const group of String(p[k]).split('|').filter(Boolean)) {
       const spellings = group.split('/').map(s => s.trim()).filter(Boolean)
-      const entry: Entry = { key: normalize(spellings[0]), label: spellings[0], tier }
+      const entry: Entry = { key: normalize(spellings[0]), label: spellings[0], tier, idx: entries.length }
       if (lookup.has(entry.key)) continue
       entries.push(entry)
       for (const sp of spellings) {
@@ -42,43 +33,27 @@ const COMPILED: Map<string, Compiled> = new Map(PROMPTS.map(p => {
   return [p.id, { id: p.id, text: p.text, entries, lookup }]
 }))
 
-// Edit distance where swapping two neighbouring letters counts as one typo.
-function editDistance(a: string, b: string, max: number) {
-  if (Math.abs(a.length - b.length) > max) return max + 1
-  let prev2: number[] = []
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
-  for (let i = 1; i <= a.length; i++) {
-    const cur = [i]
-    let best = i
-    for (let j = 1; j <= b.length; j++) {
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev2[j - 2] + 1)
-      best = Math.min(best, cur[j])
-    }
-    if (best > max) return max + 1
-    prev2 = prev
-    prev = cur
-  }
-  return prev[b.length]
-}
-
+// Exact match, allowing plurals. (No typo tolerance: the browser checks answers
+// against hashes, and the server has to agree with what the player saw.)
 export function matchAnswer(promptId: string, raw: string): Entry | null {
   const p = COMPILED.get(promptId)
   if (!p) return null
-  const n = normalize(String(raw).slice(0, 40))
-  if (!n) return null
-  const direct = p.lookup.get(n) ?? p.lookup.get(n.replace(/es$/, '')) ?? p.lookup.get(n.replace(/s$/, '')) ?? p.lookup.get(n + 's')
-  if (direct) return direct
-  if (n.length < 5) return null
-  const max = n.length >= 9 ? 2 : 1
-  let best: Entry | null = null
-  let bestD = max + 1
-  for (const [alias, entry] of Array.from(p.lookup.entries())) {
-    if (alias.length < 4) continue
-    const d = editDistance(n, alias, max)
-    if (d < bestD) { bestD = d; best = entry }
+  for (const c of candidates(normalize(String(raw).slice(0, 40)))) {
+    const hit = p.lookup.get(c)
+    if (hit) return hit
   }
-  return bestD <= max ? best : null
+  return null
+}
+
+const TIER_CODE: Record<Tier, string> = { common: 'c', uncommon: 'u', rare: 'r', legendary: 'x' }
+
+// Today's prompts with their answers as salted hashes, for checking in the browser.
+export function gameForDay(day: string) {
+  return promptsForDay(day).map(p => {
+    const answers: Record<string, [number, string]> = {}
+    for (const [alias, e] of Array.from(COMPILED.get(p.id)!.lookup.entries())) answers[answerHash(day, p.id, alias)] = [e.idx, TIER_CODE[e.tier]]
+    return { ...p, answers }
+  })
 }
 
 // One shared set of prompts per day, Toronto time.

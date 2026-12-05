@@ -67,19 +67,6 @@ export async function claimToken(id: string) {
   return true
 }
 
-// Caps how many answer checks one game can make, to slow down guessing scripts.
-export async function countCheck(id: string, limit = 400) {
-  const key = `outlier:checks:${id}`
-  if (redis) {
-    const n = await redis.incr(key)
-    if (n === 1) await redis.expire(key, 60 * 60)
-    return n <= limit
-  }
-  const n = (memory.flags.get(key) ?? 0) + 1
-  memory.flags.set(key, n)
-  return n <= limit
-}
-
 // Owner-only removal, as a last-resort safety net for the board.
 export async function removeByName(name: string) {
   const keys = [ALL_TIME]

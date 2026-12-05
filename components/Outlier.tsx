@@ -1,8 +1,9 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { normalize, candidates, answerHash, TIER_CODES } from '@/lib/outlier/shared'
 
 type Tier = 'common' | 'uncommon' | 'rare' | 'legendary'
-type Prompt = { id: string; text: string }
+type Prompt = { id: string; text: string; answers: Record<string, [number, keyof typeof TIER_CODES]> }
 type Found = { key: string; label: string; tier: Tier; points: number }
 type Row = { name: string; score: number }
 type Boards = { enabled: boolean; today: Row[]; allTime: Row[] }
@@ -10,6 +11,7 @@ type Phase = 'intro' | 'countdown' | 'playing' | 'between' | 'done'
 
 const TIER_LABEL: Record<Tier, string> = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', legendary: 'Legendary' }
 const BEST_KEY = 'outlier-best'
+const POINTS: Record<Tier, number> = { common: 10, uncommon: 25, rare: 50, legendary: 100 }
 
 export default function Outlier() {
   const [phase, setPhase] = useState<Phase>('intro')
@@ -31,6 +33,7 @@ export default function Outlier() {
   const [submitted, setSubmitted] = useState(false)
 
   const token = useRef('')
+  const day = useRef('')
   const raw = useRef<Record<string, string[]>>({})
   const deadline = useRef(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -56,6 +59,7 @@ export default function Outlier() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Could not start a game.')
       token.current = data.token
+      day.current = data.day
       raw.current = {}
       setPrompts(data.prompts)
       setRoundSeconds(data.roundSeconds)
@@ -126,7 +130,7 @@ export default function Outlier() {
     setTimeout(() => setFlash(f => (f?.text === text ? null : f)), 900)
   }
 
-  const guess = async (e: React.FormEvent) => {
+  const guess = (e: React.FormEvent) => {
     e.preventDefault()
     const answer = input.trim()
     if (!answer || phase !== 'playing') return
@@ -135,21 +139,21 @@ export default function Outlier() {
     const list = (raw.current[p.id] ??= [])
     if (list.length >= 40) return
     list.push(answer)
-    try {
-      const res = await fetch('/api/outlier/check', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: token.current, promptId: p.id, answer }),
-      })
-      const data = await res.json()
-      if (!data.valid) return showFlash(answer, 'miss')
-      setFound(prev => {
-        if (prev[round].some(f => f.key === data.key)) { showFlash(data.label, 'dupe'); return prev }
-        const next = prev.map(r => r.slice())
-        next[round].unshift({ key: data.key, label: data.label, tier: data.tier, points: data.points })
-        return next
-      })
-    } catch { showFlash(answer, 'miss') }
+    let hit: [number, keyof typeof TIER_CODES] | undefined
+    for (const c of candidates(normalize(answer.slice(0, 40)))) {
+      hit = p.answers[answerHash(day.current, p.id, c)]
+      if (hit) break
+    }
+    if (!hit) return showFlash(answer, 'miss')
+    const [idx, code] = hit
+    const tier = TIER_CODES[code]
+    const key = String(idx)
+    if (found[round].some(f => f.key === key)) return showFlash(answer, 'dupe')
+    setFound(prev => {
+      const next = prev.map(r => r.slice())
+      next[round].unshift({ key, label: answer, tier, points: POINTS[tier] })
+      return next
+    })
   }
 
   const list = boards ? boards[boardTab] : []

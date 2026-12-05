@@ -2,7 +2,8 @@
  * @jest-environment node
  */
 import { checkName } from '@/lib/outlier/names'
-import { matchAnswer, normalize, promptsForDay, scoreGame, issueToken, readToken } from '@/lib/outlier/engine'
+import { matchAnswer, normalize, promptsForDay, scoreGame, issueToken, readToken, gameForDay } from '@/lib/outlier/engine'
+import { answerHash, candidates } from '@/lib/outlier/shared'
 import { PROMPTS } from '@/lib/outlier/prompts'
 
 describe('leaderboard name filter', () => {
@@ -37,7 +38,8 @@ describe('answer matching', () => {
   it('matches spellings, plurals and small typos', () => {
     expect(matchAnswer('fruit', 'Bananas')?.label).toBe('banana')
     expect(matchAnswer('fruit', 'litchi')?.label).toBe('lychee')
-    expect(matchAnswer('fruit', 'durain')?.tier).toBe('legendary')
+    expect(matchAnswer('fruit', 'durian')?.tier).toBe('legendary')
+    expect(matchAnswer('fruit', 'durain')).toBeNull()
     expect(matchAnswer('code', 'C#')?.label).toBe('c#')
     expect(matchAnswer('code', 'c++')?.label).toBe('c++')
     expect(matchAnswer('fruit', 'car')).toBeNull()
@@ -69,5 +71,14 @@ describe('daily game', () => {
     expect(readToken(t)).not.toBeNull()
     expect(readToken(t.replace(/\.\d+\./, '.1.'))).toBeNull()
     expect(readToken('nope')).toBeNull()
+  })
+  it('ships hashes the browser can check, with no plain answers', () => {
+    const day = '2026-12-05'
+    const [first] = gameForDay(day)
+    const p = PROMPTS.find(x => x.id === first.id)!
+    const word = p.x.split('|')[0].split('/')[0]
+    expect(JSON.stringify(first)).not.toContain(word)
+    const hit = candidates(normalize(word + 's')).map(c => first.answers[answerHash(day, first.id, c)]).find(Boolean)
+    expect(hit?.[1]).toBe('x')
   })
 })
