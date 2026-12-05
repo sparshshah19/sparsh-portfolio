@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
 import { PROMPTS } from './prompts'
 import { normalize, answerHash, lookupKeys, typoKeys } from './shared'
+import SOURCED from './data/sourced.json'
 
 export const ROUNDS = 5
 export const ROUND_SECONDS = 25
@@ -8,35 +9,42 @@ export const MAX_ANSWERS_PER_ROUND = 40
 
 export type Tier = 'common' | 'uncommon' | 'rare' | 'legendary'
 export const POINTS: Record<Tier, number> = { common: 10, uncommon: 25, rare: 50, legendary: 100 }
-const TIER_KEYS: [keyof (typeof PROMPTS)[number], Tier][] = [['c', 'common'], ['u', 'uncommon'], ['r', 'rare'], ['x', 'legendary']]
+const TIER_KEYS: ['c' | 'u' | 'r' | 'x', Tier][] = [['c', 'common'], ['u', 'uncommon'], ['r', 'rare'], ['x', 'legendary']]
+const SRC = SOURCED as Record<string, string[][]>
 
 export { normalize }
 
 type Entry = { key: string; label: string; tier: Tier; idx: number }
 type Compiled = { id: string; text: string; entries: Entry[]; lookup: Map<string, Entry> }
 
+// Builds each prompt's lookup table: every accepted spelling, then typo keys.
+// Hand-tiered answers come first; anything else on the prompt's Wikidata list
+// is added as legendary.
 const COMPILED: Map<string, Compiled> = new Map(PROMPTS.map(p => {
   const entries: Entry[] = []
   const lookup = new Map<string, Entry>()
+  const typoWords: [string, Entry][] = []
+  const add = (names: string[], tier: Tier, typoAll: boolean) => {
+    const keys = names.map(normalize).filter(Boolean)
+    if (!keys.length) return
+    const existing = keys.map(k => lookup.get(k)).find(Boolean)
+    const entry = existing ?? { key: keys[0], label: names[0], tier, idx: entries.length }
+    if (!existing) entries.push(entry)
+    keys.forEach((k, i) => {
+      if (!lookup.has(k)) lookup.set(k, entry)
+      if (typoAll || i === 0) typoWords.push([k, entry])
+    })
+  }
   for (const [k, tier] of TIER_KEYS) {
-    for (const group of String(p[k]).split('|').filter(Boolean)) {
-      const spellings = group.split('/').map(s => s.trim()).filter(Boolean)
-      const entry: Entry = { key: normalize(spellings[0]), label: spellings[0], tier, idx: entries.length }
-      if (lookup.has(entry.key)) continue
-      entries.push(entry)
-      for (const sp of spellings) {
-        const n = normalize(sp)
-        if (n && !lookup.has(n)) lookup.set(n, entry)
-      }
-    }
+    for (const group of p[k].split('|').filter(Boolean)) add(group.split('/').map(s => s.trim()).filter(Boolean), tier, true)
   }
-  // typo keys for each spelling (4+ letters), added after all exact spellings
-  for (const [alias, e] of Array.from(lookup.entries())) {
-    if (alias.startsWith('~')) continue
-    for (const k of typoKeys(alias, 4)) if (!lookup.has(k)) lookup.set(k, e)
-  }
+  // sourced names: every spelling matches exactly; typos are allowed on the main name
+  for (const names of p.src ? SRC[p.src] ?? [] : []) add(names, 'legendary', false)
+  for (const [word, e] of typoWords) for (const k of typoKeys(word, 4)) if (!lookup.has(k)) lookup.set(k, e)
   return [p.id, { id: p.id, text: p.text, entries, lookup }]
 }))
+
+export const PROMPT_IDS = PROMPTS.map(p => p.id)
 
 // Exact spellings and plurals first, then answers about one typo away.
 // The browser runs the same lookup against hashes, so both always agree.
@@ -52,13 +60,17 @@ export function matchAnswer(promptId: string, raw: string): Entry | null {
 
 const TIER_CODE: Record<Tier, string> = { common: 'c', uncommon: 'u', rare: 'r', legendary: 'x' }
 
-// Today's prompts with their answers as salted hashes, for checking in the browser.
-export function gameForDay(day: string) {
-  return promptsForDay(day).map(p => {
-    const answers: Record<string, [number, string]> = {}
-    for (const [alias, e] of Array.from(COMPILED.get(p.id)!.lookup.entries())) answers[answerHash(day, p.id, alias)] = [e.idx, TIER_CODE[e.tier]]
-    return { ...p, answers }
-  })
+// The answer file the browser downloads for a prompt (see parseAnswerFile).
+export function answerFile(promptId: string) {
+  const p = COMPILED.get(promptId)
+  if (!p) return null
+  const parts = p.entries.map(e => TIER_CODE[e.tier])
+  for (const [key, e] of Array.from(p.lookup.entries())) parts[e.idx] += answerHash(promptId, key)
+  return parts.join(',')
+}
+
+export function answerCount(promptId: string) {
+  return COMPILED.get(promptId)?.entries.length ?? 0
 }
 
 // One shared set of prompts per day, Toronto time.

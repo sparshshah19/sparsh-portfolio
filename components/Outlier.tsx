@@ -1,9 +1,10 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { answerHash, lookupKeys, TIER_CODES } from '@/lib/outlier/shared'
+import { answerHash, lookupKeys, parseAnswerFile, TIER_CODES } from '@/lib/outlier/shared'
 
 type Tier = 'common' | 'uncommon' | 'rare' | 'legendary'
-type Prompt = { id: string; text: string; answers: Record<string, [number, keyof typeof TIER_CODES]> }
+type Prompt = { id: string; text: string }
+type AnswerMap = ReturnType<typeof parseAnswerFile>
 type Found = { key: string; label: string; tier: Tier; points: number }
 type Row = { name: string; score: number }
 type Boards = { enabled: boolean; today: Row[]; allTime: Row[] }
@@ -34,6 +35,8 @@ export default function Outlier() {
 
   const token = useRef('')
   const day = useRef('')
+  const answerMaps = useRef<Record<string, AnswerMap>>({})
+  const misses = useRef<Record<string, string[]>>({})
   const raw = useRef<Record<string, string[]>>({})
   const deadline = useRef(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -58,9 +61,18 @@ export default function Outlier() {
       const res = await fetch('/api/outlier/start', { method: 'POST' })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Could not start a game.')
+      // download each prompt's answer file (cached by the browser and Vercel)
+      const files = await Promise.all((data.prompts as Prompt[]).map(async p => {
+        if (answerMaps.current[p.id]) return
+        const r = await fetch(`/api/outlier/answers/${p.id}`)
+        if (!r.ok) throw new Error('Could not load the game. Try again.')
+        answerMaps.current[p.id] = parseAnswerFile(await r.text())
+      }))
+      void files
       token.current = data.token
       day.current = data.day
       raw.current = {}
+      misses.current = {}
       setPrompts(data.prompts)
       setRoundSeconds(data.roundSeconds)
       setFound(data.prompts.map(() => []))
@@ -117,6 +129,15 @@ export default function Outlier() {
 
   const finish = () => {
     setPhase('done')
+    // send the answers that didn't count, so missing ones can be added
+    if (Object.keys(misses.current).length) {
+      fetch('/api/outlier/misses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: token.current, misses: misses.current }),
+        keepalive: true,
+      }).catch(() => {})
+    }
     const final = found.flat().reduce((s, f) => s + f.points, 0)
     if (final > best) {
       setBest(final)
@@ -140,11 +161,15 @@ export default function Outlier() {
     if (list.length >= 40) return
     list.push(answer)
     let hit: [number, keyof typeof TIER_CODES] | undefined
+    const answers = answerMaps.current[p.id]
     for (const k of lookupKeys(answer)) {
-      hit = p.answers[answerHash(day.current, p.id, k)]
+      hit = answers?.get(answerHash(p.id, k))
       if (hit) break
     }
-    if (!hit) return showFlash(answer, 'miss')
+    if (!hit) {
+      ;(misses.current[p.id] ??= []).push(answer)
+      return showFlash(answer, 'miss')
+    }
     const [idx, code] = hit
     const tier = TIER_CODES[code]
     const key = String(idx)

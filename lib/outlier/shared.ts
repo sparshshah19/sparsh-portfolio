@@ -19,10 +19,13 @@ export function candidates(n: string) {
   return Array.from(new Set([n, n.replace(/es$/, ''), n.replace(/s$/, ''), n + 's'])).filter(Boolean)
 }
 
-// Fast 53-bit string hash (cyrb53). Salted with the day and prompt, so each
-// day's list looks different and can't be reused.
-export function answerHash(day: string, promptId: string, key: string) {
-  const str = `${day}:${promptId}:${key}`
+// Short fixed-width hash (6 characters, 36 bits) of an answer key, salted by
+// prompt. Answer files are lists of these, so they stay small and contain no
+// readable answers.
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+export const HASH_LEN = 6
+export function answerHash(promptId: string, key: string) {
+  const str = `outlier1:${promptId}:${key}`
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57
   for (let i = 0; i < str.length; i++) {
     const ch = str.charCodeAt(i)
@@ -31,7 +34,22 @@ export function answerHash(day: string, promptId: string, key: string) {
   }
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36)
+  // 30 bits from h1 + 6 bits from h2
+  let out = ''
+  let a = h1 >>> 2
+  for (let i = 0; i < 5; i++) { out += B64[a & 63]; a >>>= 6 }
+  return out + B64[h2 & 63]
+}
+
+// Reads an answer file: entries separated by ",", each a tier letter followed
+// by that entry's hashes. Returns hash -> [entry index, tier letter].
+export function parseAnswerFile(file: string) {
+  const map = new Map<string, [number, keyof typeof TIER_CODES]>()
+  file.split(',').forEach((s, idx) => {
+    const tier = s[0] as keyof typeof TIER_CODES
+    for (let j = 1; j + HASH_LEN <= s.length; j += HASH_LEN) map.set(s.slice(j, j + HASH_LEN), [idx, tier])
+  })
+  return map
 }
 
 // Only letters are ever removed, so numbers must match exactly

@@ -2,8 +2,8 @@
  * @jest-environment node
  */
 import { checkName } from '@/lib/outlier/names'
-import { matchAnswer, normalize, promptsForDay, scoreGame, issueToken, readToken, gameForDay } from '@/lib/outlier/engine'
-import { answerHash, lookupKeys } from '@/lib/outlier/shared'
+import { matchAnswer, normalize, promptsForDay, scoreGame, issueToken, readToken, answerFile, answerCount } from '@/lib/outlier/engine'
+import { answerHash, lookupKeys, parseAnswerFile } from '@/lib/outlier/shared'
 import { PROMPTS } from '@/lib/outlier/prompts'
 
 describe('leaderboard name filter', () => {
@@ -36,14 +36,15 @@ describe('answer matching', () => {
     expect(normalize('Crème Brûlée')).toBe('cremebrulee')
   })
   it('matches spellings, plurals and small typos', () => {
-    expect(matchAnswer('fruit', 'Bananas')?.label).toBe('banana')
-    expect(matchAnswer('fruit', 'litchi')?.label).toBe('lychee')
-    expect(matchAnswer('fruit', 'durian')?.tier).toBe('legendary')
-    expect(matchAnswer('fruit', 'durain')?.label).toBe('durian')
-    expect(matchAnswer('fruit', 'bannanas')?.label).toBe('banana')
-    expect(matchAnswer('fruit', 'pinapple')?.label).toBe('pineapple')
+    expect(matchAnswer('elements', 'Carbons')?.label).toBe('carbon')
+    expect(matchAnswer('elements', 'aluminium')?.label).toBe('aluminum')
+    expect(matchAnswer('elements', 'molybdnum')?.tier).toBe('legendary')
+    expect(matchAnswer('code', 'C#')?.label).toBe('c#')
+    expect(matchAnswer('code', 'c++')?.label).toBe('c++')
     expect(matchAnswer('europe', 'switzerlnd')?.label).toBe('switzerland')
-    expect(matchAnswer('fruit', 'kiwii')?.label).toBe('kiwi')
+    expect(matchAnswer('constellations', 'Big Dipper')?.label).toBe('ursa major')
+    expect(matchAnswer('presidents', 'Abe Lincoln')?.label).toBe('abraham lincoln')
+    expect(matchAnswer('elements', 'car')).toBeNull()
   })
   it('knows famous exoplanets, and never treats a different number as a typo', () => {
     expect(matchAnswer('space', 'Kepler-3b')?.tier).toBe('legendary')
@@ -57,11 +58,27 @@ describe('answer matching', () => {
     expect(matchAnswer('code', 'c++')?.label).toBe('c++')
     expect(matchAnswer('fruit', 'car')).toBeNull()
   })
-  it('every prompt has answers in all four tiers and no empty entries', () => {
-    for (const p of PROMPTS) for (const k of ['c', 'u', 'r', 'x'] as const) {
-      expect(p[k].split('|').every(Boolean)).toBe(true)
+  it('every prompt has a full answer set with common, uncommon and rare answers', () => {
+    for (const p of PROMPTS) {
+      for (const k of ['c', 'u', 'r'] as const) expect(p[k].split('|').filter(Boolean).length).toBeGreaterThan(0)
+      expect(answerCount(p.id)).toBeGreaterThanOrEqual(p.id === 'canada' ? 13 : 25)
     }
   })
+  it('has every chemical element, constellation and US state', () => {
+    expect(answerCount('elements')).toBe(118)
+    expect(answerCount('constellations')).toBe(88)
+    expect(answerCount('states')).toBe(50)
+  })
+  it('accepts niche answers from the Wikidata lists as legendary', () => {
+    expect(matchAnswer('dogs', 'Azawakh')?.tier).toBe('legendary')
+    expect(matchAnswer('dogs', 'Danish Swedish Farmdog')?.tier).toBe('legendary')
+    expect(matchAnswer('cheese', 'Castelrosso')?.tier).toBe('legendary')
+    expect(matchAnswer('pokemon', 'Falinks')?.tier).toBe('legendary')
+    expect(matchAnswer('moons', 'x')).toBeNull()
+    expect(matchAnswer('space', 'Thelxinoe')?.tier).toBe('legendary')
+    expect(matchAnswer('dogs', 'golden retriever')?.tier).toBe('common')
+  })
+
 })
 
 describe('daily game', () => {
@@ -85,17 +102,18 @@ describe('daily game', () => {
     expect(readToken(t.replace(/\.\d+\./, '.1.'))).toBeNull()
     expect(readToken('nope')).toBeNull()
   })
-  it('ships hashes the browser can check, with no plain answers', () => {
-    const day = '2026-12-05'
-    const [first] = gameForDay(day)
-    const p = PROMPTS.find(x => x.id === first.id)!
-    const word = p.x.split('|')[0].split('/')[0]
-    expect(JSON.stringify(first)).not.toContain(word)
-    const hit = lookupKeys(word + 's').map(k => first.answers[answerHash(day, first.id, k)]).find(Boolean)
-    expect(hit?.[1]).toBe('x')
-    // a typo of the same answer is found by the browser too
-    const typo = word.slice(0, 2) + word.slice(3)
-    const typoHit = lookupKeys(typo).map(k => first.answers[answerHash(day, first.id, k)]).find(Boolean)
-    if (word.length >= 6) expect(typoHit?.[1]).toBe('x')
+  it('answer files let the browser find answers without containing them', () => {
+    for (const id of ['space', 'pokemon', 'elements']) {
+      const file = answerFile(id)!
+      const p = PROMPTS.find(x => x.id === id)!
+      const word = p.u.split('|')[0].split('/')[0]
+      expect(file).not.toContain(word)
+      const map = parseAnswerFile(file)
+      const hit = lookupKeys(word + 's').map(k => map.get(answerHash(id, k))).find(Boolean)
+      expect(hit?.[1]).toBe('u')
+      const typo = word.length >= 6 ? word.slice(0, 2) + word.slice(3) : ''
+      if (typo) expect(lookupKeys(typo).map(k => map.get(answerHash(id, k))).find(Boolean)?.[1]).toBe('u')
+    }
   })
+
 })

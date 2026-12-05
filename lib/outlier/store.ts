@@ -11,9 +11,10 @@ const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TO
 const redis = url && token ? new Redis({ url, token }) : null
 
 // Shared across route modules in development (each route gets its own module copy).
-type Memory = { boards: Map<string, Map<string, number>>; flags: Map<string, number> }
+type Memory = { boards: Map<string, Map<string, number>>; flags: Map<string, number>; lists: Map<string, string[]> }
 const g = globalThis as typeof globalThis & { __outlierMemory?: Memory }
-const memory: Memory = (g.__outlierMemory ??= { boards: new Map(), flags: new Map() })
+const memory: Memory = (g.__outlierMemory ??= { boards: new Map(), flags: new Map(), lists: new Map() })
+memory.lists ??= new Map() // a store made by older code during a dev reload
 
 export const leaderboardEnabled = () => !!redis || process.env.NODE_ENV !== 'production'
 
@@ -62,6 +63,49 @@ export async function addScore(day: string, entryId: string, name: string, score
 export async function claimToken(id: string) {
   const key = `outlier:used:${id}`
   if (redis) return (await redis.set(key, 1, { nx: true, ex: 60 * 60 * 24 * 2 })) === 'OK'
+  if (memory.flags.has(key)) return false
+  memory.flags.set(key, 1)
+  return true
+}
+
+// Answers that didn't count, saved once per game so the lists can be improved.
+// A few database commands per game; each day's log deletes itself after 30 days.
+const missKey = (day: string) => `outlier:misses:${day}`
+export async function logMisses(day: string, gameId: string, misses: Record<string, string[]>) {
+  if (!(await claim(`outlier:missed:${gameId}`))) return false
+  const entry = JSON.stringify(misses)
+  if (redis) {
+    const p = redis.pipeline()
+    p.lpush(missKey(day), entry)
+    p.ltrim(missKey(day), 0, 19999)
+    p.expire(missKey(day), 60 * 60 * 24 * 30)
+    await p.exec()
+    return true
+  }
+  const list = memory.lists.get(missKey(day)) ?? []
+  list.unshift(entry)
+  memory.lists.set(missKey(day), list)
+  return true
+}
+
+// Counts the most common misses per prompt over the given days.
+export async function readMisses(days: string[], top = 40) {
+  const counts: Record<string, Record<string, number>> = {}
+  for (const day of days) {
+    const rows: unknown[] = redis ? await redis.lrange(missKey(day), 0, -1) : memory.lists.get(missKey(day)) ?? []
+    for (const row of rows) {
+      const misses = (typeof row === 'string' ? JSON.parse(row) : row) as Record<string, string[]>
+      for (const [prompt, answers] of Object.entries(misses)) {
+        const c = (counts[prompt] ??= {})
+        for (const a of new Set(answers)) c[a] = (c[a] ?? 0) + 1
+      }
+    }
+  }
+  return Object.fromEntries(Object.entries(counts).map(([prompt, c]) => [prompt, Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, top)]))
+}
+
+async function claim(key: string) {
+  if (redis) return (await redis.set(key, 1, { nx: true, ex: 60 * 60 * 24 })) === 'OK'
   if (memory.flags.has(key)) return false
   memory.flags.set(key, 1)
   return true
