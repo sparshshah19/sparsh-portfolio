@@ -10,7 +10,7 @@ type Row = { name: string; score: number }
 type Boards = { enabled: boolean; today: Row[]; allTime: Row[] }
 type Phase = 'intro' | 'countdown' | 'playing' | 'between' | 'done'
 
-const TIER_LABEL: Record<Tier, string> = { common: 'Typical', uncommon: 'Unusual', rare: 'Anomaly', legendary: 'Outlier' }
+const TIER_LABEL: Record<Tier, string> = { common: 'Basic', uncommon: 'Spike', rare: 'Anomaly', legendary: 'Outlier' }
 const BEST_KEY = 'outlier-best'
 const POINTS: Record<Tier, number> = { common: 10, uncommon: 25, rare: 50, legendary: 100 }
 
