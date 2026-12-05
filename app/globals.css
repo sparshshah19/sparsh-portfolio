@@ -136,6 +136,10 @@ a.hl:hover { background-size: 100% 1.5px; }
 .nav-icon:hover { color: var(--fg); background: var(--pill); transform: translateY(-1px); }
 .theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--fg-2); cursor: pointer; transition: background .2s ease, color .2s ease; }
 .theme-toggle:hover { background: var(--pill); color: var(--fg); }
+/* desktop: pinned to the top-left corner of the screen, level with the tabs */
+@media (min-width: 641px) {
+  .theme-toggle { position: absolute; top: 33px; left: calc((100% - 100vw) / 2 + 28px); }
+}
 .theme-toggle svg { transition: transform .6s cubic-bezier(.34,1.56,.64,1); }
 .theme-toggle:active svg { transform: rotate(-30deg) scale(.85); }
 .theme-icon-enter { animation: theme-spin .6s cubic-bezier(.34,1.56,.64,1); }
