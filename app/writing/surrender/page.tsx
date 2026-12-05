@@ -1,13 +1,14 @@
+import Shell from '@/components/Shell'
 import Image from 'next/image'
 
 export const metadata = { title: 'Qualities I Want to Bring in My Life: Surrender | Sparsh Shah' }
 
-const font = "Georgia, 'Times New Roman', serif"
+const font = "Satoshi, system-ui, -apple-system, sans-serif"
 
 const prose: React.CSSProperties = {
   fontFamily: font,
-  fontSize: 16,
-  color: '#333',
+  fontSize: 17,
+  color: 'var(--fg-soft)',
   lineHeight: 1.8,
   marginBottom: 20,
 }
@@ -27,19 +28,19 @@ const li: React.CSSProperties = { marginBottom: 10 }
 
 export default function SurrenderPost() {
   return (
-    <main style={{ minHeight: '100vh', paddingTop: 72, paddingBottom: 100 }}>
-      <article style={{ maxWidth: 680, margin: '0 auto', padding: '0 28px' }}>
-        <a href="/" style={{ fontFamily: font, fontSize: 16, color: '#888', textDecoration: 'underline', textUnderlineOffset: 3, display: 'block', marginBottom: 48 }}>
+    <Shell>
+      <article className="post-panel">
+        <a href="/writing" style={{ fontFamily: font, fontSize: 16, color: 'var(--fg-muted)', textDecoration: 'underline', textUnderlineOffset: 3, display: 'block', marginBottom: 48 }}>
           ← back
         </a>
 
-        <div style={{ fontFamily: font, fontSize: 13, color: '#888', marginBottom: 12 }}>Writing</div>
+        <div style={{ fontFamily: font, fontSize: 13, color: 'var(--fg-muted)', marginBottom: 12 }}>Blog</div>
 
-        <h1 style={{ fontFamily: font, fontSize: 30, fontWeight: 400, color: '#111', lineHeight: 1.25, marginBottom: 18 }}>
+        <h1 style={{ fontFamily: font, fontSize: 30, fontWeight: 400, color: 'var(--fg)', lineHeight: 1.25, marginBottom: 18 }}>
           Qualities I Want to Bring in My Life: Surrender
         </h1>
 
-        <div style={{ fontFamily: font, fontSize: 15, color: '#888', marginBottom: 40 }}>
+        <div style={{ fontFamily: font, fontSize: 15, color: 'var(--fg-muted)', marginBottom: 40 }}>
           <span>Sparsh Shah · November 2026 · 4 min read</span>
         </div>
 
@@ -135,6 +136,6 @@ export default function SurrenderPost() {
           thank you so much for reading, and if you liked this lmk so i can write and post more :)
         </p>
       </article>
-    </main>
+    </Shell>
   )
 }

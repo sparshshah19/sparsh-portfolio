@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import SurrenderPost from '@/app/writing/surrender/page'
 import Page from '@/app/page'
+import WritingPage from '@/app/writing/page'
 
 describe('Writing: surrender', () => {
   it('renders the title', () => {
@@ -11,9 +12,10 @@ describe('Writing: surrender', () => {
     render(<SurrenderPost />)
     expect(screen.getByText(/← back/i)).toBeInTheDocument()
   })
-  it('is linked from the homepage Writing section', () => {
+  it('is listed on the Writing page, which the homepage links to', () => {
     render(<Page />)
-    expect(screen.getByText('Writing')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Writing/ })).toHaveAttribute('href', '/writing')
+    render(<WritingPage />)
     expect(screen.getByText('Qualities I Want to Bring in My Life: Surrender').closest('a')).toHaveAttribute('href', '/writing/surrender')
   })
 })

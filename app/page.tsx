@@ -1,77 +1,44 @@
-const serif = "Georgia, 'Times New Roman', serif"
-const sans = "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+import Shell from '@/components/Shell'
 
-const CONTACTS = [
-  { label: 'Email', href: 'mailto:sparsh.shah@uwaterloo.ca' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sparshshahh/' },
-  { label: 'GitHub', href: 'https://github.com/sparshshah19' },
-]
-
-function co(name: string, href: string) {
+function Hl({ href, children }: { href?: string; children: React.ReactNode }) {
+  if (!href) return <strong className="hl">{children}</strong>
   return (
-    <a
-      key={name}
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      style={{ color: '#333', textDecoration: 'underline', textUnderlineOffset: 3, fontFamily: sans }}
-    >
-      {name}
+    <a className="hl" href={href} target="_blank" rel="noreferrer">
+      {children}
     </a>
   )
 }
 
 export default function Page() {
   return (
-    <main style={{ maxWidth: 620, margin: '64px auto', padding: '0 32px', background: '#fff', minHeight: '100vh' }}>
-
-      <h1 style={{ fontFamily: serif, fontSize: 26, fontWeight: 400, color: '#111', margin: '0 0 12px', lineHeight: 1.1 }}>Sparsh Shah</h1>
-
-      <div style={{ display: 'flex', gap: 24, marginBottom: 20 }}>
-        {CONTACTS.map(c => (
-          <a
-            key={c.label}
-            href={c.href}
-            target={c.href.startsWith('mailto') ? undefined : '_blank'}
-            rel="noreferrer"
-            style={{ fontFamily: sans, fontSize: 15, color: '#333', textDecoration: 'underline', textUnderlineOffset: 3 }}
-          >
-            {c.label}
-          </a>
-        ))}
+    <Shell title="Hey, I'm Sparsh" avatar>
+      <div className="prose">
+        <p>
+          Joining the Data Science Team as an intern at{' '}
+          <Hl href="https://www.mackenzieinvestments.com/">Mackenzie Investments</Hl>.
+        </p>
+        <p>
+          Management Engineering student at <Hl href="https://uwaterloo.ca/future-students/programs/management-engineering">Waterloo</Hl>, focused on data and AI.
+        </p>
+        <p>
+          Currently on the Supplier Analytics team as a Data Analyst Intern at{' '}
+          <Hl href="https://www.super.com/">Super.com</Hl>, running marketplace experiments and cutting booking errors by{' '}
+          <Hl>20%</Hl>.
+        </p>
+        <p>
+          Before that, I built dashboards and outage-data pipelines for labour planning as an Analytics Engineer Intern at{' '}
+          <Hl href="https://modernniagara.com/">Modern Niagara</Hl>.
+        </p>
+        <p>
+          Outside of work, I ran the <Hl>Hamilton Marathon</Hl> in <Hl>4:50</Hl>, I&apos;m always on the hunt for a good cup of{' '}
+          <Hl>coffee</Hl>, I&apos;ll watch just about any hockey, football, basketball or baseball game, and I love playing{' '}
+          <Hl href="https://krillion.io">Krillion</Hl> (so much that I made my own rarity game,{' '}
+          <a className="hl" href="/play">Outlier</a>).
+        </p>
+        <p className="muted">
+          What I try to live by: be grateful, be curious, have good intentions, and keep working hard.
+        </p>
       </div>
-
-      <p style={{ fontFamily: "'EB Garamond', Georgia, serif", fontSize: 15, color: '#333', lineHeight: 1.75, margin: '0 0 16px' }}>
-        Hi! This is Sparsh, and I appreciate you taking the time to check out my personal website.
-      </p>
-
-      <p style={{ fontFamily: "'EB Garamond', Georgia, serif", fontSize: 15, color: '#333', lineHeight: 1.75, margin: '0 0 16px' }}>
-        I am a 2nd year Engineering student at the University of Waterloo with a deep interest in the Data and AI realm. I am currently interning as a Data Analyst at{' '}
-        {co('Super.com', 'https://www.super.com/')}, and am an incoming Data Science Intern at{' '}
-        {co('Mackenzie Investments', 'https://www.mackenzieinvestments.com/')}. In the past, I worked as an Analytics Engineer Intern at{' '}
-        {co('Modern Niagara', 'https://modernniagara.com/')}, and as an AI Engineer building internal tooling at{' '}
-        {co('Cybersphere', 'https://getcybersphere.com/')}.
-      </p>
-
-      <p style={{ fontFamily: "'EB Garamond', Georgia, serif", fontSize: 15, color: '#333', lineHeight: 1.75, margin: '0 0 48px' }}>
-        Outside of work, you'll usually find me out on a run or glued to a game. I recently ran the Hamilton Marathon in 4:52, and I love sports, especially hockey, football, basketball, and baseball. The saying I try to live by: be grateful, be curious, have good intentions, and keep working hard.
-      </p>
-
-      <p style={{ fontFamily: sans, fontSize: 15, fontWeight: 600, color: '#111', margin: '0 0 10px' }}>Research</p>
-      <a
-        href="/blog/adaptive-guardrails"
-        style={{ fontFamily: sans, fontSize: 15, color: '#333', textDecoration: 'underline', textUnderlineOffset: 3 }}
-      >
-        Adaptive Guardrails: Code-form attacks on retrieval-based AI safety memory
-      </a>
-
-      <p style={{ fontFamily: sans, fontSize: 15, fontWeight: 600, color: '#111', margin: '32px 0 10px' }}>Writing</p>
-      <a
-        href="/writing/surrender"
-        style={{ fontFamily: sans, fontSize: 15, color: '#333', textDecoration: 'underline', textUnderlineOffset: 3 }}
-      >
-        Qualities I Want to Bring in My Life: Surrender
-      </a>
-    </main>
+    </Shell>
   )
 }

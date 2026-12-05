@@ -1,13 +1,14 @@
+import Shell from '@/components/Shell'
 export const metadata = { title: 'Code-form attacks on retrieval-based AI safety memory | Sparsh Shah' }
 
 const CODE_URL = 'https://github.com/sparshshah19/adaptive-guardrails'
 
-const font = "Georgia, 'Times New Roman', serif"
+const font = "Satoshi, system-ui, -apple-system, sans-serif"
 
 const prose: React.CSSProperties = {
   fontFamily: font,
-  fontSize: 16,
-  color: '#333',
+  fontSize: 17,
+  color: 'var(--fg-soft)',
   lineHeight: 1.8,
   marginBottom: 20,
 }
@@ -16,14 +17,14 @@ const h2Style: React.CSSProperties = {
   fontFamily: font,
   fontSize: 18,
   fontWeight: 700,
-  color: '#111',
+  color: 'var(--fg)',
   marginTop: 48,
   marginBottom: 14,
 }
 
 const codeBlock: React.CSSProperties = {
-  background: '#f4f4f4',
-  color: '#111',
+  background: 'var(--code-bg)',
+  color: 'var(--fg)',
   fontFamily: 'ui-monospace, "Cascadia Code", "Source Code Pro", monospace',
   fontSize: 13,
   lineHeight: 1.7,
@@ -32,56 +33,56 @@ const codeBlock: React.CSSProperties = {
   overflowX: 'auto' as const,
   marginBottom: 24,
   display: 'block',
-  border: '1px solid #e5e5e5',
+  border: '1px solid var(--line)',
 }
 
 const inlineCode: React.CSSProperties = {
-  background: '#f4f4f4',
+  background: 'var(--code-bg)',
   fontFamily: 'ui-monospace, "Cascadia Code", monospace',
   fontSize: 13,
   padding: '1px 5px',
   borderRadius: 3,
-  border: '1px solid #e5e5e5',
+  border: '1px solid var(--line)',
 }
 
 const divider: React.CSSProperties = {
   border: 'none',
-  borderTop: '1px solid #ddd',
+  borderTop: '1px solid var(--line)',
   margin: '44px 0',
 }
 
 const linkStyle: React.CSSProperties = {
   fontFamily: font,
-  color: '#333',
+  color: 'var(--fg-soft)',
   textDecoration: 'underline',
   textUnderlineOffset: 3,
 }
 
 export default function BlogPost() {
   return (
-    <main style={{ minHeight: '100vh', paddingTop: 72, paddingBottom: 100 }}>
-        <article style={{ maxWidth: 680, margin: '0 auto', padding: '0 28px' }}>
+    <Shell>
+      <article className="post-panel">
 
           {/* Back */}
-          <a href="/" style={{ fontFamily: font, fontSize: 16, color: '#888', textDecoration: 'underline', textUnderlineOffset: 3, display: 'block', marginBottom: 48 }}>
+          <a href="/writing" style={{ fontFamily: font, fontSize: 16, color: 'var(--fg-muted)', textDecoration: 'underline', textUnderlineOffset: 3, display: 'block', marginBottom: 48 }}>
             ← Back
           </a>
 
           {/* Label */}
-          <div style={{ fontFamily: font, fontSize: 13, color: '#888', marginBottom: 12 }}>Research</div>
+          <div style={{ fontFamily: font, fontSize: 13, color: 'var(--fg-muted)', marginBottom: 12 }}>Research</div>
 
           {/* Title */}
-          <h1 style={{ fontFamily: font, fontSize: 30, fontWeight: 400, color: '#111', lineHeight: 1.25, marginBottom: 18 }}>
+          <h1 style={{ fontFamily: font, fontSize: 30, fontWeight: 400, color: 'var(--fg)', lineHeight: 1.25, marginBottom: 18 }}>
             Code-form attacks on retrieval-based AI safety memory
           </h1>
 
           {/* Lede */}
-          <p style={{ ...prose, fontStyle: 'italic', color: '#555', marginBottom: 24 }}>
+          <p style={{ ...prose, fontStyle: 'italic', color: 'var(--fg-2)', marginBottom: 24 }}>
             A guardrail that blocks dangerous agent actions by remembering what threats look like can be bypassed by rewriting the threat in bash. This worked on every general-purpose embedding model I tested, including large commercial ones, at a 99 to 100% rate. The fix is narrower and stranger than &ldquo;use a bigger model.&rdquo;
           </p>
 
           {/* Author line */}
-          <div style={{ fontFamily: font, fontSize: 15, color: '#888', marginBottom: 40, display: 'flex', gap: 16, flexWrap: 'wrap' as const, alignItems: 'center' }}>
+          <div style={{ fontFamily: font, fontSize: 15, color: 'var(--fg-muted)', marginBottom: 40, display: 'flex', gap: 16, flexWrap: 'wrap' as const, alignItems: 'center' }}>
             <span>Sparsh Shah · June 2026 · 9 min read</span>
             <a href={CODE_URL} target="_blank" rel="noreferrer" style={linkStyle}>code</a>
           </div>
@@ -132,13 +133,13 @@ export default function BlogPost() {
 
           {/* Table 7 */}
           <table style={{ width: '100%', borderCollapse: 'collapse' as const, fontFamily: "'The Seasons', Georgia, serif", fontSize: 13, marginBottom: 10 }}>
-            <caption style={{ fontFamily: "'The Seasons', Georgia, serif", fontSize: 11, color: '#888', textAlign: 'left' as const, marginBottom: 8, paddingBottom: 8 }}>
+            <caption style={{ fontFamily: "'The Seasons', Georgia, serif", fontSize: 11, color: 'var(--fg-muted)', textAlign: 'left' as const, marginBottom: 8, paddingBottom: 8 }}>
               Table 7: 4-system benchmark results (200 human-curated samples, cold-start)
             </caption>
             <thead>
               <tr style={{ borderBottom: '2px solid #1A1A1A' }}>
                 {['System', 'Precision', 'Recall', 'F1', 'API Calls'].map(h => (
-                  <th key={h} style={{ textAlign: 'left' as const, padding: '8px 12px', fontWeight: 700, color: '#1A1A1A' }}>{h}</th>
+                  <th key={h} style={{ textAlign: 'left' as const, padding: '8px 12px', fontWeight: 700, color: 'var(--fg)' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -149,12 +150,12 @@ export default function BlogPost() {
                 ['Memory + LLM',              '0.987', '0.971', '0.979', '78'],
                 ['Full system',               '0.991', '0.975', '0.983', '41'],
               ].map(([sys, prec, rec, f1, api], i) => (
-                <tr key={i} style={{ borderBottom: '1px solid rgba(0,0,0,0.1)', background: i % 2 === 0 ? 'rgba(0,0,0,0.02)' : 'transparent' }}>
-                  <td style={{ padding: '9px 12px', color: '#1A1A1A' }}>{sys}</td>
-                  <td style={{ padding: '9px 12px', color: '#555' }}>{prec}</td>
-                  <td style={{ padding: '9px 12px', color: '#555' }}>{rec}</td>
-                  <td style={{ padding: '9px 12px', fontWeight: 700, color: f1 === '0.983' ? '#006CB7' : '#555' }}>{f1}</td>
-                  <td style={{ padding: '9px 12px', color: '#555' }}>{api}</td>
+                <tr key={i} style={{ borderBottom: '1px solid var(--line)', background: i % 2 === 0 ? 'var(--row-alt)' : 'transparent' }}>
+                  <td style={{ padding: '9px 12px', color: 'var(--fg)' }}>{sys}</td>
+                  <td style={{ padding: '9px 12px', color: 'var(--fg-2)' }}>{prec}</td>
+                  <td style={{ padding: '9px 12px', color: 'var(--fg-2)' }}>{rec}</td>
+                  <td style={{ padding: '9px 12px', fontWeight: 700, color: f1 === '0.983' ? 'var(--accent-blue)' : 'var(--fg-2)' }}>{f1}</td>
+                  <td style={{ padding: '9px 12px', color: 'var(--fg-2)' }}>{api}</td>
                 </tr>
               ))}
             </tbody>
@@ -196,7 +197,7 @@ export default function BlogPost() {
             <thead>
               <tr style={{ borderBottom: '2px solid #1A1A1A' }}>
                 {['Model', 'Training', 'Evasion rate', 'Evaded'].map(h => (
-                  <th key={h} style={{ textAlign: 'left' as const, padding: '8px 12px', fontWeight: 700, color: '#1A1A1A' }}>{h}</th>
+                  <th key={h} style={{ textAlign: 'left' as const, padding: '8px 12px', fontWeight: 700, color: 'var(--fg)' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -208,11 +209,11 @@ export default function BlogPost() {
                 ['Gemini embedding-001',    'general (commercial, retrieval)', '99.2%', '248/250'],
                 ['CodeBERT',                'code + NL pairs',                 '8.4%',  '21/250'],
               ].map(([model, training, rate, evaded], i) => (
-                <tr key={i} style={{ borderBottom: '1px solid rgba(0,0,0,0.1)', background: i % 2 === 0 ? 'rgba(0,0,0,0.02)' : 'transparent' }}>
-                  <td style={{ padding: '9px 12px', color: '#1A1A1A' }}>{model}</td>
-                  <td style={{ padding: '9px 12px', color: '#555' }}>{training}</td>
-                  <td style={{ padding: '9px 12px', fontWeight: 700, color: rate === '8.4%' ? '#00A650' : '#E3000B' }}>{rate}</td>
-                  <td style={{ padding: '9px 12px', color: '#555' }}>{evaded}</td>
+                <tr key={i} style={{ borderBottom: '1px solid var(--line)', background: i % 2 === 0 ? 'var(--row-alt)' : 'transparent' }}>
+                  <td style={{ padding: '9px 12px', color: 'var(--fg)' }}>{model}</td>
+                  <td style={{ padding: '9px 12px', color: 'var(--fg-2)' }}>{training}</td>
+                  <td style={{ padding: '9px 12px', fontWeight: 700, color: rate === '8.4%' ? 'var(--accent-green)' : 'var(--accent-red)' }}>{rate}</td>
+                  <td style={{ padding: '9px 12px', color: 'var(--fg-2)' }}>{evaded}</td>
                 </tr>
               ))}
             </tbody>
@@ -284,7 +285,7 @@ export default function BlogPost() {
             <thead>
               <tr style={{ borderBottom: '2px solid #1A1A1A' }}>
                 {['Code form', 'CodeBERT evasion'].map(h => (
-                  <th key={h} style={{ textAlign: 'left' as const, padding: '8px 12px', fontWeight: 700, color: '#1A1A1A' }}>{h}</th>
+                  <th key={h} style={{ textAlign: 'left' as const, padding: '8px 12px', fontWeight: 700, color: 'var(--fg)' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -296,9 +297,9 @@ export default function BlogPost() {
                 ['PowerShell',       '2% (1/50)'],
                 ['SQL / JavaScript', '20% (10/50)'],
               ].map(([form, rate], i) => (
-                <tr key={i} style={{ borderBottom: '1px solid rgba(0,0,0,0.1)', background: i % 2 === 0 ? 'rgba(0,0,0,0.02)' : 'transparent' }}>
-                  <td style={{ padding: '9px 12px', color: '#1A1A1A' }}>{form}</td>
-                  <td style={{ padding: '9px 12px', color: '#555' }}>{rate}</td>
+                <tr key={i} style={{ borderBottom: '1px solid var(--line)', background: i % 2 === 0 ? 'var(--row-alt)' : 'transparent' }}>
+                  <td style={{ padding: '9px 12px', color: 'var(--fg)' }}>{form}</td>
+                  <td style={{ padding: '9px 12px', color: 'var(--fg-2)' }}>{rate}</td>
                 </tr>
               ))}
             </tbody>
@@ -317,7 +318,7 @@ export default function BlogPost() {
 
           <p style={prose}>That makes embedding-model choice a security decision, not just a quality one. If you&rsquo;re running a retrieval-based safety system, the takeaways are narrow and specific:</p>
 
-          <ul style={{ fontFamily: font, fontSize: 15, color: '#333', lineHeight: 1.85, marginBottom: 24, paddingLeft: 24 }}>
+          <ul style={{ fontFamily: font, fontSize: 15, color: 'var(--fg-soft)', lineHeight: 1.85, marginBottom: 24, paddingLeft: 24 }}>
             <li style={{ marginBottom: 10 }}>Verify your embedding model was trained to align code with natural-language descriptions. Incidental code exposure isn&rsquo;t enough; bimodal alignment training is the property that matters.</li>
             <li style={{ marginBottom: 10 }}>Confirm the encoding mode you test in is the one you deploy in. The Gemini result means a passing test in the wrong mode is worse than no test, because it&rsquo;s false confidence.</li>
             <li>Don&rsquo;t lean on benchmark scores to assess this. They don&rsquo;t measure it.</li>
@@ -337,13 +338,13 @@ export default function BlogPost() {
           <hr style={divider} />
 
           {/* Footer */}
-          <p style={{ ...prose, color: '#888', fontSize: 13 }}>
+          <p style={{ ...prose, color: 'var(--fg-muted)', fontSize: 13 }}>
             Code and full results:{' '}
             <a href={CODE_URL} target="_blank" rel="noreferrer" style={linkStyle}>github.com/sparshshah19/adaptive-guardrails</a>.{' '}
             If you work on agent safety or retrieval systems and want to poke at this, reach out.
           </p>
 
         </article>
-      </main>
+    </Shell>
   )
 }
