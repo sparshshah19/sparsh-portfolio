@@ -43,7 +43,7 @@ export const ROLES: Role[] = [
     location: 'Vaughan, ON',
     period: 'Summer 2026',
     description:
-      'On the company\'s sole data team, I built Power BI dashboards to track labour demand and inform large equipment capital expenditures. I also built ETL pipelines that pull power outage data from an external API every day, enabling labour planning across 15 locations.',
+      'On the company\'s sole data team, I built scalable dashboards, powered by 17 relational databases, to track labour demand and inform large equipment capital expenditures. I also built ETL pipelines that pull power outage data from an external API every day, enabling labour planning across 15 locations.',
   },
 ]
 
